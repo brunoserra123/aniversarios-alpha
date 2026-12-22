@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Alpha Aniv">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Alpha Aniversários</title>
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d1a;
+      --bg2: #12152a;
+      --card: #171b33;
+      --card2: #1e2342;
+      --line: #2a3057;
+      --text: #eef0ff;
+      --muted: #9aa0c7;
+      --accent: #8b7cff;
+      --accent2: #4fb3ff;
+      --pink: #ff6fa8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --wa: #25d366;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #2a1f6b55, transparent 60%),
+                  radial-gradient(900px 500px at 110% 10%, #0f4c8155, transparent 60%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 40px;
+    }
+    .app { max-width: 560px; margin: 0 auto; }
+
+    /* Cabeçalho */
+    header { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+      background: var(--card); border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(227, 38, 25, 0.22); flex: none; padding: 6px;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    header h1 { margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; }
+    header .sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+    .status-btn {
+      margin-left: auto; display: flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid var(--line);
+      color: var(--text); border-radius: 999px; padding: 8px 12px;
+      font: inherit; font-size: .85rem; cursor: pointer; flex: none;
+    }
+    .ponto { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .ponto.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .ponto.alerta { background: var(--warn); }
+    .ponto.erro { background: var(--err); animation: pulsa 1.2s infinite; }
+    @keyframes pulsa { 50% { opacity: .35; } }
+
+    /* Painel de status */
+    #painel-status {
+      display: none; background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+    }
+    #painel-status.aberto { display: block; }
+    .linha { display: flex; gap: 10px; padding: 8px 0; }
+    .linha + .linha { border-top: 1px solid var(--line); }
+    .linha-icone { font-size: 1.2rem; }
+    .linha-titulo { font-weight: 600; margin-bottom: 2px; }
+    .linha-texto { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+    .linha-texto.erro { color: var(--err); }
+    .linha-texto.alerta { color: var(--warn); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip { font-size: .75rem; padding: 3px 8px; border-radius: 999px; background: var(--card2); }
+    .chip.ok { color: var(--ok); }
+    .chip.erro { color: var(--err); }
+
+    /* Destaque do dia */
+    .hoje {
+      position: relative; overflow: hidden; border-radius: 24px; padding: 22px 20px; margin-bottom: 16px;
+      background: linear-gradient(135deg, #7c3aed, #db2777 60%, #f59e0b);
+      box-shadow: 0 16px 40px #db277744;
+    }
+    .hoje::after {
+      content: "🎈"; position: absolute; right: -6px; top: -10px;
+      font-size: 90px; opacity: .25; transform: rotate(12deg);
+    }
+    .hoje .rotulo { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+    .hoje .nomes { font-size: 1.55rem; font-weight: 800; margin: 6px 0 14px; line-height: 1.2; position: relative; z-index: 1; }
+    .hoje .acoes { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; }
+    .btn-wa {
+      display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #111;
+      font-weight: 700; text-decoration: none; border-radius: 12px; padding: 10px 14px; font-size: .92rem;
+    }
+    .sem-hoje {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 16px; color: var(--muted); font-size: .95rem;
+    }
+    .sem-hoje strong { color: var(--text); }
+
+    /* Próximos 3 */
+    .secao-titulo { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 10px; }
+    .secao-titulo h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .secao-titulo span { color: var(--muted); font-size: .8rem; }
+    .top3 { display: grid; gap: 10px; }
+    .top-card {
+      display: flex; align-items: center; gap: 14px; background: var(--card);
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 14px;
+    }
+    .top-card .pos {
+      width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
+      font-weight: 800; flex: none; background: var(--card2); color: var(--accent);
+    }
+    .top-card:first-child .pos { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .top-card .info { flex: 1; min-width: 0; }
+    .top-card .nome { font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; }
+    .top-card .data { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+    .faltam {
+      flex: none; text-align: center; background: var(--card2);
+      border-radius: 12px; padding: 6px 10px; min-width: 64px;
+    }
+    .faltam b { display: block; font-size: 1.2rem; line-height: 1.1; }
+    .faltam small { color: var(--muted); font-size: .72rem; }
+    .faltam.hoje-tag { background: linear-gradient(135deg, #db2777, #f59e0b); }
+    .faltam.hoje-tag small { color: #fff; }
+
+    /* Abas */
+    .abas {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 14px; padding: 5px; margin: 22px 0 12px;
+    }
+    .aba {
+      border: 0; background: transparent; color: var(--muted); font: inherit;
+      font-weight: 600; font-size: .85rem; padding: 9px 2px; border-radius: 10px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .aba.ativa { background: var(--card2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+
+    .busca {
+      width: 100%; background: var(--card); border: 1px solid var(--line); color: var(--text);
+      border-radius: 14px; padding: 12px 14px; font: inherit; font-size: .95rem;
+      outline: none; margin-bottom: 12px;
+    }
+    .busca:focus { border-color: var(--accent); }
+
+    /* Calendário */
+    .cal { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+    .cal-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cal-topo b { font-size: 1.05rem; text-transform: capitalize; }
+    .nav {
+      border: 1px solid var(--line); background: var(--card2); color: var(--text);
+      width: 36px; height: 36px; border-radius: 10px; font-size: 1.1rem; cursor: pointer;
+    }
+    .grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .dsem { text-align: center; color: var(--muted); font-size: .72rem; padding: 4px 0; font-weight: 600; }
+    .dia {
+      aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-size: .9rem; position: relative;
+      border: 0; background: transparent; color: var(--text); font: inherit; padding: 0;
+    }
+    .dia.vazio { visibility: hidden; }
+    .dia.hojec { box-shadow: inset 0 0 0 2px var(--accent2); }
+    .dia.tem { background: linear-gradient(135deg, #8b7cff33, #ff6fa833); cursor: pointer; font-weight: 700; }
+    .dia.tem .qtd { font-size: .6rem; margin-top: 1px; color: var(--pink); }
+    .dia.sel { outline: 2px solid var(--pink); }
+    .cal-detalhe { margin-top: 12px; color: var(--muted); font-size: .9rem; min-height: 1.2em; }
+    .cal-detalhe strong { color: var(--text); }
+
+    /* Por mês */
+    .mes { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+    .mes summary {
+      list-style: none; cursor: pointer; padding: 13px 14px;
+      display: flex; justify-content: space-between; align-items: center; font-weight: 600;
+    }
+    .mes summary::-webkit-details-marker { display: none; }
+    .mes summary .cont { color: var(--muted); font-weight: 500; font-size: .85rem; }
+    .mes.atual summary { color: var(--accent2); }
+    .mes ul { list-style: none; margin: 0; padding: 0 14px 10px; }
+    .mes li { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .95rem; }
+    .mes li .d { color: var(--accent); font-weight: 700; width: 26px; flex: none; }
+    .mes li.passou { opacity: .5; }
+
+    /* Lista de busca */
+    .lista { display: grid; gap: 8px; }
+    .item {
+      display: flex; align-items: center; gap: 12px; background: var(--card);
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    }
+    .item .info { flex: 1; min-width: 0; }
+    .vazio-msg { color: var(--muted); text-align: center; padding: 20px; }
+
+    /* Rodapé */
+    .rodape { display: flex; gap: 8px; margin-top: 20px; }
+    .btn {
+      flex: 1; border: 0; border-radius: 14px; padding: 13px; font: inherit; font-weight: 700;
+      cursor: pointer; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+    .btn-sec {
+      border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px; font: inherit;
+      font-weight: 700; cursor: pointer; color: var(--text); background: var(--card);
+    }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .info-leitura { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 10px; }
+
+    .carregando { text-align: center; color: var(--muted); padding: 40px 0; }
+    .spinner {
+      width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent);
+      border-radius: 50%; animation: gira .8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    .escondido { display: none !important; }
+
+    .aviso { margin-top: 1rem; font-size: .8rem; color: var(--muted); text-align: center; }
+    .aviso input { accent-color: var(--accent); vertical-align: middle; }
+    .carregando a { color: var(--accent2); }
+    .nome, .nomes, .mes li { overflow-wrap:anywhere; }
+    @media (max-width: 420px) {
+      body { padding: 12px 10px 30px; }
+      header { gap: 9px; }
+      header h1 { font-size: 1.16rem; }
+      .status-btn { padding: 9px; }
+      .abas { grid-template-columns: 1.25fr 1fr 1fr; gap: 2px; }
+      .aba { font-size: .8rem; white-space:normal; min-height: 42px; }
+      .cal { padding: 10px; }
+      .busca { font-size: 1rem; }
+      .rodape { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { animation: none !important; } }
+  </style>
+</head>
+<body>
+<div class="app" id="app-nativo">
+  <header>
+    <div class="logo"><img src="icon-192.png" alt="Alpha"></div>
+    <div>
+      <h1>Alpha Aniversários</h1>
+      <div class="sub" id="total">Carregando...</div>
+    </div>
+    <button class="status-btn" onclick="alternarStatus()" title="Ver se os avisos estão funcionando">
+      <span id="ponto-status" class="ponto"></span> Status
+    </button>
+  </header>
+
+  <div id="painel-status"></div>
+
+  <div id="carregando" role="status" class="carregando"><div class="spinner"></div>Buscando a planilha...</div>
+
+  <div id="conteudo" class="escondido">
+    <div id="destaque"></div>
+
+    <div class="secao-titulo"><h2>Próximos aniversários</h2><span>em ordem</span></div>
+    <div id="top3" class="top3"></div>
+
+    <div class="abas" role="group" aria-label="Visualização do calendário">
+      <button class="aba ativa" data-aba="cal" onclick="trocarAba('cal')">📅 Calendário</button>
+      <button class="aba" data-aba="mes" onclick="trocarAba('mes')">🗂️ Por mês</button>
+      <button class="aba" data-aba="busca" onclick="trocarAba('busca')">🔍 Buscar</button>
+    </div>
+
+    <section id="aba-cal">
+      <div class="cal">
+        <div class="cal-topo">
+          <button class="nav" onclick="mudarMes(-1)" aria-label="Mês anterior">‹</button>
+          <b id="cal-titulo"></b>
+          <button class="nav" onclick="mudarMes(1)" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="grade" id="cal-grade"></div>
+        <div class="cal-detalhe" id="cal-detalhe">Toque num dia destacado para ver quem faz aniversário.</div>
+      </div>
+    </section>
+
+    <section id="aba-mes" class="escondido"><div id="meses"></div></section>
+
+    <section id="aba-busca" class="escondido">
+      <input id="busca" class="busca" type="search" aria-label="Buscar por nome" autocomplete="off" placeholder="Digite um nome..." oninput="buscar()">
+      <div id="resultado" class="lista"></div>
+    </section>
+
+    <div class="rodape">
+      <button id="btn-atualizar" class="btn" onclick="buscarAniversarios(true)">🔄 Atualizar</button>
+      <button id="btn-instalar" class="btn-sec escondido" onclick="instalarPWA()">📲 Instalar</button>
+    </div>
+    <div class="info-leitura" id="atualizado" role="status"></div>
+    <div class="aviso"><label><input id="offline" type="checkbox"> Guardar a lista neste aparelho para consultar sem internet</label></div>
+  </div>
+</div>
+
+
+<script>
+  // URL oficial do Web App no Google Apps Script
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOtv_5j8UhvHJRT0qLIRKFfzSD5geQWQQLNxac1UBAFqTxIolPekLyfynFeLJhQAis/exec';
+
+  const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const CHAVE_LOCAL = 'alpha_aniversarios_offline_v1';
+  const offline = document.getElementById('offline');
+  let atual = null;
+  let diaLido = '';
+  function dataBrasilia() {
+    const [d,m,a] = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }).split('/').map(Number);
+    return new Date(a,m-1,d,12);
+  }
+  let pessoas = [];
+  let hoje = dataBrasilia();
+  let calMes = hoje.getMonth(), calAno = hoje.getFullYear();
+  let promptInstalacao = null;
+
+  // Registra Service Worker (PWA) quando servido via HTTPS / localhost
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    promptInstalacao = e;
+    document.getElementById('btn-instalar').classList.remove('escondido');
+  });
+
+  async function instalarPWA() {
+    if (!promptInstalacao) return;
+    promptInstalacao.prompt();
+    await promptInstalacao.userChoice;
+    promptInstalacao = null;
+    document.getElementById('btn-instalar').classList.add('escondido');
+  }
+
+  function esc(t) {
+    return String(t == null ? '' : t)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function semAcento(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function textoFaltam(d) { return d === 0 ? 'Hoje!' : d === 1 ? 'Amanhã' : 'Faltam ' + d + ' dias'; }
+
+  function guardar() {
+    try {
+      if (offline.checked && atual) localStorage.setItem(CHAVE_LOCAL, JSON.stringify(atual));
+      else localStorage.removeItem(CHAVE_LOCAL);
+    } catch (e) {
+      offline.checked = false;
+      document.getElementById('atualizado').textContent = 'O navegador bloqueou o armazenamento neste aparelho.';
+    }
+  }
+
+  function recalcular(lista) {
+    const hoje = dataBrasilia();
+    const ano = hoje.getFullYear();
+    const base = Date.UTC(ano, hoje.getMonth(), hoje.getDate());
+    return lista.map(p => {
+      function data(a) {
+        const ultimo = new Date(a, p.mes + 1, 0).getDate();
+        return Date.UTC(a, p.mes, Math.min(p.dia, ultimo));
+      }
+      const dia = data(ano);
+      return {...p, diasFaltando: ((dia < base ? data(ano+1) : dia) - base) / 86400000};
+    }).sort((a,b)=>a.diasFaltando-b.diasFaltando || a.nome.localeCompare(b.nome,'pt-BR'));
+  }
+
+  offline.checked = false;
+  offline.addEventListener('change', guardar);
+  window.addEventListener('online', () => buscarAniversarios(false));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && diaLido !== dataBrasilia().toDateString()) buscarAniversarios(false);
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const salvo = JSON.parse(localStorage.getItem(CHAVE_LOCAL) || 'null');
+      if (salvo && Array.isArray(salvo.aniversarios)) {
+        offline.checked = true;
+        receberPainel(salvo, true);
+      }
+    } catch (e) { offline.checked = false; }
+    buscarAniversarios(false);
+  });
+
+  function buscarViaJsonp(forcar) {
+    return new Promise((resolve, reject) => {
+      const cbName = '__alphaCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        limpar();
+        reject(new Error('Tempo esgotado na conexão com o Apps Script.'));
+      }, 10000);
+
+      function limpar() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = (dados) => {
+        limpar();
+        resolve(dados);
+      };
+
+      script.onerror = () => {
+        limpar();
+        reject(new Error('API JSON ainda não publicada no Apps Script.'));
+      };
+
+      script.src = APPS_SCRIPT_URL + '?api=1' + (forcar ? '&forcar=1' : '') + '&callback=' + cbName + '&_=' + Date.now();
+      document.head.appendChild(script);
+    });
+  }
+
+  async function buscarAniversarios(forcar) {
+    const b = document.getElementById('btn-atualizar');
+    if (b.disabled) return;
+    b.disabled = true;
+    document.getElementById('atualizado').textContent = 'Atualizando...';
+    if (!atual) document.getElementById('carregando').innerHTML = '<div class="spinner"></div>Buscando aniversários...';
+    const ctl = new AbortController();
+    const limite = setTimeout(() => ctl.abort(), 13000);
+    try {
+      let dados;
+      if (navigator.onLine === false) throw new Error('offline');
+      try {
+        const url = APPS_SCRIPT_URL + '?api=1' + (forcar ? '&forcar=1' : '') + '&_=' + Date.now();
+        const res = await fetch(url, {signal:ctl.signal, cache:'no-store', credentials:'omit'});
+        if (!res.ok) throw new Error('HTTP');
+        dados = await res.json();
+      } catch (e) {
+        if (navigator.onLine === false) throw e;
+        dados = await buscarViaJsonp(forcar);
+      }
+      if (!dados || !Array.isArray(dados.aniversarios)) throw new Error('Resposta inválida');
+      receberPainel(dados, false);
+    } catch (e) {
+      if (atual) receberPainel(atual, true);
+      mostrarErro();
+    } finally {
+      clearTimeout(limite);
+      b.disabled = false;
+    }
+  }
+
+  function receberPainel(p, daMemoria) {
+    hoje = dataBrasilia();
+    if (diaLido && diaLido !== hoje.toDateString()) {
+      calMes = hoje.getMonth();
+      calAno = hoje.getFullYear();
+    }
+    diaLido = hoje.toDateString();
+    pessoas = recalcular(p.aniversarios);
+    atual = p;
+    if (!daMemoria && offline.checked) guardar();
+    document.getElementById('carregando').classList.add('escondido');
+    document.getElementById('conteudo').classList.remove('escondido');
+    document.getElementById('total').textContent = pessoas.length + (pessoas.length === 1 ? ' pessoa cadastrada' : ' pessoas cadastradas');
+    document.getElementById('atualizado').textContent = daMemoria
+      ? '⏳ Mostrando dados salvos, atualizando...'
+      : '✓ Planilha lida às ' + p.lidoEm;
+    montarDestaque();
+    montarTop3();
+    montarCalendario();
+    montarMeses();
+    buscar();
+    montarStatus(p);
+  }
+
+  // ---------- Destaque do dia ----------
+  function montarDestaque() {
+    const el = document.getElementById('destaque');
+    const deHoje = pessoas.filter(p => p.diasFaltando === 0);
+    if (deHoje.length) {
+      const nomes = deHoje.map(p => p.nome);
+      const lista = nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
+      const msg = '🎉 Feliz aniversário, ' + lista + '! 🎂🥳\nQue Deus abençoe muito este novo ano de vida! 🙏';
+      el.innerHTML = `<div class="hoje"><div class="rotulo">🎂 Aniversário hoje</div>
+        <div class="nomes">${esc(lista)}</div>
+        <div class="acoes"><a class="btn-wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Mandar parabéns no WhatsApp</a></div></div>`;
+    } else {
+      const prox = pessoas.find(p => p.diasFaltando > 0);
+      el.innerHTML = `<div class="sem-hoje">Nenhum aniversário hoje.${prox ? ` O próximo é <strong>${esc(prox.nome)}</strong>, ${prox.diasFaltando === 1 ? 'amanhã' : 'em ' + prox.diasFaltando + ' dias'} (${esc(prox.data)}).` : ''}</div>`;
+    }
+  }
+
+  // ---------- Próximos 3 ----------
+  function montarTop3() {
+    const el = document.getElementById('top3');
+    const top = pessoas.filter(p => p.diasFaltando > 0).slice(0, 3);
+    if (!top.length) { el.innerHTML = '<div class="vazio-msg">Nenhum outro aniversário próximo.</div>'; return; }
+    el.innerHTML = top.map((p, i) => `<div class="top-card"><div class="pos">${i + 1}</div>
+      <div class="info"><div class="nome">${esc(p.nome)}</div><div class="data">📅 ${esc(p.data)} · ${diaDaSemana(p)}</div></div>
+      ${blocoFaltam(p.diasFaltando)}</div>`).join('');
+  }
+  function blocoFaltam(d) {
+    if (d === 0) return '<div class="faltam hoje-tag"><b>🎂</b><small>hoje</small></div>';
+    return `<div class="faltam"><b>${d}</b><small>${d === 1 ? 'dia' : 'dias'}</small></div>`;
+  }
+  function diaDaSemana(p) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + p.diasFaltando);
+    return d.toLocaleDateString('pt-BR', { weekday: 'long' });
+  }
+
+  // ---------- Calendário ----------
+  function mudarMes(delta) {
+    calMes += delta;
+    if (calMes < 0) { calMes = 11; calAno--; }
+    if (calMes > 11) { calMes = 0; calAno++; }
+    montarCalendario();
+  }
+  function porDia(mes, ano) {
+    const mapa = {};
+    const bis = (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0;
+    pessoas.forEach(p => {
+      let m = p.mes, d = p.dia;
+      if (m === 1 && d === 29 && !bis) d = 28;
+      if (m === mes) (mapa[d] = mapa[d] || []).push(p.nome);
+    });
+    return mapa;
+  }
+  function montarCalendario() {
+    document.getElementById('cal-titulo').textContent = MESES[calMes] + ' ' + calAno;
+    const mapa = porDia(calMes, calAno);
+    const primeiro = new Date(calAno, calMes, 1).getDay();
+    const total = new Date(calAno, calMes + 1, 0).getDate();
+    const ehMesAtual = calMes === hoje.getMonth() && calAno === hoje.getFullYear();
+    let h = ['D','S','T','Q','Q','S','S'].map(x => `<div class="dsem">${x}</div>`).join('');
+    for (let i = 0; i < primeiro; i++) h += '<div class="dia vazio"></div>';
+    for (let d = 1; d <= total; d++) {
+      const n = (mapa[d] || []).length;
+      const cls = ['dia', n ? 'tem' : '', ehMesAtual && d === hoje.getDate() ? 'hojec' : ''].join(' ');
+      h += n ? `<button class="${cls}" onclick="verDia(${d}, this)">${d}<span class="qtd">${'●'.repeat(Math.min(n, 3))}</span></button>`
+             : `<div class="${cls}">${d}</div>`;
+    }
+    document.getElementById('cal-grade').innerHTML = h;
+    const qtd = Object.values(mapa).reduce((a, l) => a + l.length, 0);
+    document.getElementById('cal-detalhe').innerHTML = qtd
+      ? `${qtd} aniversário${qtd > 1 ? 's' : ''} em ${MESES[calMes]}. Toque num dia destacado.`
+      : `Nenhum aniversário em ${MESES[calMes]}.`;
+  }
+  function verDia(d, botao) {
+    document.querySelectorAll('.dia.sel').forEach(x => x.classList.remove('sel'));
+    botao.classList.add('sel');
+    const nomes = porDia(calMes, calAno)[d] || [];
+    document.getElementById('cal-detalhe').innerHTML = `<strong>${dois(d)}/${dois(calMes + 1)}</strong>: ${nomes.map(esc).join(', ')}`;
+  }
+
+  // ---------- Por mês ----------
+  function montarMeses() {
+    const grupos = MESES.map(() => []);
+    pessoas.forEach(p => grupos[p.mes].push(p));
+    const mAtual = hoje.getMonth(), dAtual = hoje.getDate();
+    document.getElementById('meses').innerHTML = grupos.map((lista, m) => {
+      lista.sort((a, b) => a.dia - b.dia || a.nome.localeCompare(b.nome));
+      const itens = lista.length ? lista.map(p => {
+        const passou = m === mAtual && p.dia < dAtual;
+        return `<li class="${passou ? 'passou' : ''}"><span class="d">${dois(p.dia)}</span><span>${esc(p.nome)}</span></li>`;
+      }).join('') : '<li><span class="d"></span><span style="color:var(--muted)">Ninguém</span></li>';
+      return `<details class="mes ${m === mAtual ? 'atual' : ''}" ${m === mAtual ? 'open' : ''}>
+        <summary><span style="text-transform:capitalize">${MESES[m]}</span><span class="cont">${lista.length}</span></summary><ul>${itens}</ul></details>`;
+    }).join('');
+  }
+
+  // ---------- Busca ----------
+  function buscar() {
+    const termo = semAcento(document.getElementById('busca').value.trim());
+    const el = document.getElementById('resultado');
+    const lista = termo ? pessoas.filter(p => semAcento(p.nome).includes(termo)) : pessoas;
+    if (!lista.length) { el.innerHTML = '<div class="vazio-msg">Ninguém encontrado.</div>'; return; }
+    el.innerHTML = lista.map(p => `<div class="item"><div class="info"><div class="nome">${esc(p.nome)}</div>
+      <div class="data" style="color:var(--muted);font-size:.85rem">📅 ${esc(p.data)} · ${textoFaltam(p.diasFaltando)}</div></div>${blocoFaltam(p.diasFaltando)}</div>`).join('');
+  }
+
+  // ---------- Abas ----------
+  function trocarAba(nome) {
+    document.querySelectorAll('.aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === nome));
+    ['cal','mes','busca'].forEach(a => document.getElementById('aba-' + a).classList.toggle('escondido', a !== nome));
+    if (nome === 'busca') document.getElementById('busca').focus();
+  }
+
+  // ---------- Status ----------
+  function linha(icone, titulo, html) {
+    return `<div class="linha"><div class="linha-icone">${icone}</div><div><div class="linha-titulo">${titulo}</div>${html}</div></div>`;
+  }
+  function chipsCanais(c) {
+    const nomes = { ntfy: 'ntfy', email: 'E-mail', discord: 'Discord', whatsapp: 'WhatsApp', sms: 'SMS' };
+    const itens = Object.keys(c || {}).filter(k => c[k] === true || c[k] === false)
+      .map(k => `<span class="chip ${c[k] ? 'ok' : 'erro'}">${c[k] ? '✓' : '✗'} ${esc(nomes[k] || k)}</span>`);
+    return itens.length ? `<div class="chips">${itens.join('')}</div>` : '';
+  }
+  function montarStatus(p) {
+    let html = '', cor = 'ok';
+    let tp = `<div class="linha-texto">Lida às ${esc(p.lidoEm)}${p.doCache ? ' (toque em Atualizar para ler de novo)' : ''}.</div>`;
+    html += linha('📋', 'Planilha', tp);
+    const g = p.github;
+    const origem = (g && g.origem) || 'GitHub';
+    const ondeVer = origem === 'GitHub' ? 'GitHub › Actions' : 'Apps Script › Execuções';
+    if (!g) {
+      cor = 'alerta';
+      html += linha('🤖', 'Robô diário', '<div class="linha-texto alerta">Ainda sem registro. Aparece depois da próxima execução (todo dia entre 8h e 9h).</div>');
+    } else {
+      let t = '';
+      if (g.ok) {
+        t += `<div class="linha-texto">✅ Última execução: ${esc(g.quandoTexto)}</div>`;
+        if (g.resumo) t += `<div class="linha-texto">${esc(g.resumo)}</div>`;
+      } else {
+        cor = 'erro';
+        t += `<div class="linha-texto erro">❌ Falhou em ${esc(g.quandoTexto)}</div>`;
+        if (g.erro) t += `<div class="linha-texto erro">${esc(g.erro)}</div>`;
+      }
+      t += chipsCanais(g.canais);
+      if (g.horasDesde > 26) { cor = 'erro'; t += `<div class="linha-texto erro">⚠️ O robô não roda há ${g.horasDesde} horas. Veja em ${esc(ondeVer)}.</div>`; }
+      html += linha(g.ok && g.horasDesde <= 26 ? '🤖' : '🚨', 'Robô diário (' + esc(origem) + ')', t);
+    }
+    const f = p.falhaGithub;
+    if (f && g && g.ok && f.horasDesde < 24 * 7) html += linha('🕓', 'Última falha', `<div class="linha-texto">${esc(f.quandoTexto)}: ${esc(f.erro || 'erro desconhecido')}</div>`);
+    html += '<div class="linha-texto" style="margin-top:8px">🟢 tudo certo · 🟡 sem registro ainda · 🔴 falhou</div>';
+    document.getElementById('painel-status').innerHTML = html;
+    document.getElementById('ponto-status').className = 'ponto ' + cor;
+    if (cor === 'erro') document.getElementById('painel-status').classList.add('aberto');
+  }
+  function alternarStatus() { document.getElementById('painel-status').classList.toggle('aberto'); }
+
+  function mostrarErro() {
+    document.getElementById('ponto-status').className = 'ponto erro';
+    if (atual) {
+      document.getElementById('atualizado').textContent = 'Sem atualização. Mostrando a última lista disponível.';
+      document.getElementById('painel-status').innerHTML = '<div class="linha-texto alerta">Status indisponível. Tente atualizar a lista.</div>';
+    } else {
+      document.getElementById('total').textContent = 'Lista indisponível';
+      document.getElementById('carregando').innerHTML = 'Não foi possível carregar os aniversários. Verifique a conexão.<br><br><button class="btn" onclick="buscarAniversarios(true)">Tentar novamente</button><br><br><a href="' + APPS_SCRIPT_URL + '">Abrir painel do Google</a>';
+    }
+  }
+</script>
+</body>
+</html>
