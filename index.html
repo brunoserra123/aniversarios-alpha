@@ -467,7 +467,8 @@
     montarCalendario();
     montarMeses();
     buscar();
-    montarStatus(p);
+    if (daMemoria) mostrarStatusOffline();
+    else montarStatus(p);
   }
 
   // ---------- Destaque do dia ----------
@@ -586,10 +587,14 @@
   function linha(icone, titulo, html) {
     return `<div class="linha"><div class="linha-icone">${icone}</div><div><div class="linha-titulo">${titulo}</div>${html}</div></div>`;
   }
+  function mostrarStatusOffline() {
+    document.getElementById('ponto-status').className = 'ponto alerta';
+    document.getElementById('painel-status').innerHTML = '<div class="linha-texto alerta">Conecte-se para consultar o status atual dos avisos.</div>';
+  }
   function chipsCanais(c) {
-    const nomes = { ntfy: 'ntfy', email: 'E-mail', discord: 'Discord', whatsapp: 'WhatsApp', sms: 'SMS' };
-    const itens = Object.keys(c || {}).filter(k => c[k] === true || c[k] === false)
-      .map(k => `<span class="chip ${c[k] ? 'ok' : 'erro'}">${c[k] ? '✓' : '✗'} ${esc(nomes[k] || k)}</span>`);
+    const nomes = { whatsapp: 'WhatsApp', discord: 'Discord', email: 'E-mail', sms: 'SMS' };
+    const itens = Object.keys(nomes).filter(k => c && Object.prototype.hasOwnProperty.call(c, k) && typeof c[k] === 'boolean')
+      .map(k => `<span class="chip ${c[k] ? 'ok' : 'erro'}">${c[k] ? '✓' : '✗'} ${esc(nomes[k])}</span>`);
     return itens.length ? `<div class="chips">${itens.join('')}</div>` : '';
   }
   function montarStatus(p) {
@@ -626,11 +631,11 @@
   function alternarStatus() { document.getElementById('painel-status').classList.toggle('aberto'); }
 
   function mostrarErro() {
-    document.getElementById('ponto-status').className = 'ponto erro';
     if (atual) {
       document.getElementById('atualizado').textContent = 'Sem atualização. Mostrando a última lista disponível.';
-      document.getElementById('painel-status').innerHTML = '<div class="linha-texto alerta">Status indisponível. Tente atualizar a lista.</div>';
+      mostrarStatusOffline();
     } else {
+      document.getElementById('ponto-status').className = 'ponto erro';
       document.getElementById('total').textContent = 'Lista indisponível';
       document.getElementById('carregando').innerHTML = 'Não foi possível carregar os aniversários. Verifique a conexão.<br><br><button class="btn" onclick="buscarAniversarios(true)">Tentar novamente</button><br><br><a href="' + APPS_SCRIPT_URL + '">Abrir painel do Google</a>';
     }

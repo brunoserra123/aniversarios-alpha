@@ -1,5 +1,5 @@
 const PREFIX = 'alpha-aniversarios-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const ASSETS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.svg'];
 const paths = new Set(ASSETS.map(asset => new URL(asset, self.registration.scope).pathname));
 
